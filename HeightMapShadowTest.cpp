@@ -58,23 +58,26 @@ void CreateNormalMap(int size, float hscale, const float hmap[], Vec3f nmap[])
 int main(int argc, const char* argv[])
 {
     cHeightMapShadow hsm;
-    
+
     const float kHeightMax = 64.0f;
 
     hsm.SetDimensions(128, 128, 1.0f);
     hsm.MakeHeightTestPattern(kHeightMax);
     hsm.mShadowStrength = 0.25f;
-    
+
     std::vector<uint8_t> L8(128 * 128, 255);
-    
+
     for (size_t i = 0, n = L8.size(); i < n; i++)
         L8[i] = uint8_t(lrintf(255.0f * hsm.mHeightMap[i] / kHeightMax));
-    
+
+    printf("Writing heightMap.png\n");
     stbi_write_png("heightMap.png", 128, 128, 1, L8.data(), 0);
 
     // Create a normal map just for some pseudo lighting
     Vec3f normalMap[128 * 128];
     CreateNormalMap(128, kHeightMax / 128, hsm.mHeightMap.data(), normalMap);
+
+    printf("Writing shadowMap-*.png\n");
 
     for (int j = 0; j < 32; j++)
     {
@@ -95,7 +98,7 @@ int main(int argc, const char* argv[])
             float s = hsm.ShadowScale(sd);
 
             uint8_t l8 = uint8_t(lrintf(255.0f * s * d));
-            
+
             L8[i] = l8;
         }
 
@@ -103,7 +106,7 @@ int main(int argc, const char* argv[])
         snprintf(fileName, 32, "shadowMap-%02d.png", j);
         stbi_write_png(fileName, 128, 128, 1, L8.data(), 0);
     }
-    
+
     return 0;
 }
 
